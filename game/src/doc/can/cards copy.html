@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的卡片收藏</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            background-color: #f0f2f5;
+            color: #1c1e21;
+        }
+
+        .app-container {
+            width: 430px;
+            margin: 0 auto;
+            background-color: #fff;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .header .back-button, .header .search-button {
+            font-size: 20px;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+
+        .profile-section {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 0 0 30px 30px;
+            margin-top: -1px;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #fff;
+            margin-right: 15px;
+            background-image: url('https://placekitten.com/50/50');
+            background-size: cover;
+            border: 2px solid white;
+        }
+
+        .profile-info {
+            flex-grow: 1;
+        }
+
+        .profile-info .username {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .profile-stats {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 5px;
+        }
+
+        .profile-stats .level, .profile-stats .eco-coins {
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+
+        .collection-progress {
+            margin-top: 10px;
+        }
+
+        .progress-bar-container {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-bar {
+            width: 73%;
+            height: 100%;
+            background: linear-gradient(90deg, #f6d365 0%, #fda085 100%);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .legendary-count {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .legendary-count i {
+            color: #ffd700;
+        }
+
+        .filter-tabs {
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 10px;
+            background-color: #fff;
+            position: sticky;
+            top: 65px;
+            z-index: 99;
+        }
+
+        .filter-tab {
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #e4e6eb;
+            color: #333;
+        }
+
+        .filter-tab.active {
+            background-color: #667eea;
+            color: white;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.5);
+        }
+
+        .collection-grid {
+            padding: 0 15px 80px 15px;
+        }
+
+        .category-section {
+            margin-bottom: 25px;
+        }
+
+        .category-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .category-title i {
+            margin-right: 8px;
+        }
+
+        .category-title.legendary i {
+            color: #ffd700;
+        }
+
+        .category-title.epic i {
+            color: #ab47bc;
+        }
+
+        .category-title.rare i {
+            color: #42a5f5;
+        }
+
+        .card-carousel {
+            display: flex;
+            overflow-x: auto;
+            gap: 15px;
+            padding-bottom: 15px;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .card-carousel::-webkit-scrollbar {
+            display: none;
+        }
+
+        .card {
+            flex: 0 0 150px;
+            background-color: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card.legendary {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.3);
+            border-color: #ffd700;
+            border-width: 3px;
+        }
+
+        .card.epic {
+            background: linear-gradient(135deg, #ab47bc 0%, #ce93d8 100%);
+            box-shadow: 0 8px 25px rgba(171, 71, 188, 0.3);
+            border-color: #ab47bc;
+            border-width: 3px;
+        }
+
+        .card.rare {
+            background: linear-gradient(135deg, #42a5f5 0%, #90caf9 100%);
+            box-shadow: 0 8px 25px rgba(66, 165, 245, 0.3);
+            border-color: #ffffff;
+            border-width: 2px;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 120px;
+            background-color: #e0e0e0;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .card-info {
+            padding: 10px;
+            background: white;
+        }
+
+        .card.legendary .card-info {
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .card.epic .card-info {
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .card.rare .card-info {
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .card-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-rarity {
+            font-size: 12px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+        
+        .card-rarity.ssr { color: #ffc107; }
+        .card-rarity.sr { color: #ab47bc; }
+        .card-rarity.r { color: #42a5f5; }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 430px;
+            display: flex;
+            justify-content: space-around;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid #e0e0e0;
+            padding: 10px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 12px;
+            color: #888;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-item i {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+
+        /* 卡片详情模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            width: 350px;
+            max-height: 80vh;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .modal-header {
+            position: relative;
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .modal-rarity {
+            font-size: 14px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .modal-knowledge {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #666;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+
+
+        <style>
+            /* 为卡片添加外边框样式 */
+            .card {
+                border: 2px solid transparent;
+            }
+            
+            .card.legendary {
+                border-color: #ffd700;
+                border-width: 3px;
+            }
+            
+            .card.epic {
+                border-color: #ab47bc;
+                border-width: 3px;
+            }
+            
+            .card.rare {
+                border-color: #ffffff;
+                border-width: 2px;
+            }
+        </style>
+
+        <div class="collection-grid">
+            <!-- 传说级 - SSR -->
+            <div class="category-section legendary-section">
+                <h2 class="category-title legendary"><i class="fas fa-crown"></i>传说级 - SSR</h2>
+                <div class="card-carousel">
+                    <div class="card legendary" data-name="大熊猫">
+                        <div class="card-image" style="background-image: url('https://images.unsplash.com/photo-1564823569074-25b39934a7a1?w=400&h=300&fit=crop')"></div>
+                        <div class="card-info">
+                            <p class="card-name">大熊猫</p>
+                            <p class="card-rarity ssr">传说级 - SSR</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card legendary" data-name="金丝猴">
+                        <div class="card-image" style="background-image: url('https://images.unsplash.com/photo-1564823569074-25b39934a7a1?w=400&h=300&fit=crop')"></div>
+                        <div class="card-info">
+                            <p class="card-name">金丝猴</p>
+                            <p class="card-rarity ssr">传说级 - SSR</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card legendary" data-name="白鳍豚">
+                        <div class="card-image" style="background-image: url('https://images.unsplash.com/photo-1518883890393-6b6155a65c38?w=400&h=300&fit=crop')"></div>
+                        <div class="card-info">
+                            <p class="card-name">白鳍豚</p>
+                            <p class="card-rarity ssr">传说级 - SSR</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 史诗级 - SR -->
+            <div class="category-section epic-section">
+                <h2 class="category-title epic"><i class="fas fa-gem"></i>史诗级 - SR</h2>
+                <div class="card-carousel">
+                    <div class="card epic" data-name="扬子鳄">
+                        <div class="card-image" style="background-image: url('https://images.unsplash.com/photo-1552809235-1e4e31435b79?w=400&h=300&fit=crop')"></div>
+                        <div class="card-info">
+                            <p class="card-name">扬子鳄</p>
+                            <p class="card-rarity sr">史诗级 - SR</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card epic" data-name="朱鹮">
+                        <div class="card-image" style="background-image: url('https://images.unsplash.com/photo-1574781330855-d0db2706b3d0?w=400&h=300&fit=crop')"></div>
+                        <div class="card-info">
+                            <p class="card-name">朱鹮</p>
+                            <p class="card-rarity sr">史诗级 - SR</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 稀有级 - R -->
+            <div class="category-section rare-section">
+                <h2 class="category-title rare"><i class="fas fa-leaf"></i>稀有级 - R</h2>
+                <div class="card-carousel">
+                    <div class="card rare" data-name="银杏">
+                        <div class="card-image" style="background-image: url('https://images.unsplash.com/photo-1458501534264-7d326fa0ca04?w=400&h=300&fit=crop')"></div>
+                        <div class="card-info">
+                            <p class="card-name">银杏</p>
+                            <p class="card-rarity r">稀有级 - R</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card rare" data-name="珙桐">
+                        <div class="card-image" style="background-image: url('https://images.unsplash.com/photo-1520024742454-c485c8616443?w=400&h=300&fit=crop')"></div>
+                        <div class="card-info">
+                            <p class="card-name">珙桐</p>
+                            <p class="card-rarity r">稀有级 - R</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card rare" data-name="红豆杉">
+                        <div class="card-image" style="background-image: url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&h=300&fit=crop')"></div>
+                        <div class="card-info">
+                            <p class="card-name">红豆杉</p>
+                            <p class="card-rarity r">稀有级 - R</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 卡片详情模态框 -->
+        <div id="cardDetailModal" class="modal">
+            <div class="modal-content">
+                <div id="cardDetailImage" class="modal-header">
+                    <button class="modal-close" onclick="closeCardDetail()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <h2 id="cardDetailName" class="modal-title"></h2>
+                    <p id="cardDetailRarity" class="modal-rarity"></p>
+                    <p id="cardDetailKnowledge" class="modal-knowledge"></p>
+                    <div id="cardDetailStats"></div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+    <script>
+        // 卡片数据
+        const cardDetails = {
+            '大熊猫': {
+                name: '大熊猫',
+                rarity: 'SSR',
+                level: 5,
+                maxLevel: 5,
+                fragments: 5,
+                maxFragments: 5,
+                image: 'https://images.unsplash.com/photo-1564823569074-25b39934a7a1?w=400&h=300&fit=crop',
+                knowledge: '大熊猫是中国的国宝，也是世界自然基金会的标志。它们主要生活在中国四川、陕西和甘肃的山区，以竹子为主食。',
+                discoveryLocation: '四川卧龙',
+                discoveryDate: '2024-01-15'
+            },
+            '金丝猴': {
+                name: '金丝猴',
+                rarity: 'SSR',
+                level: 3,
+                maxLevel: 5,
+                fragments: 3,
+                maxFragments: 5,
+                image: 'https://images.unsplash.com/photo-1564823569074-25b39934a7a1?w=400&h=300&fit=crop',
+                knowledge: '金丝猴是中国特有的珍稀灵长类动物，有着美丽的金色毛发。它们生活在高海拔的森林中，是国家一级保护动物。',
+                discoveryLocation: '陕西秦岭',
+                discoveryDate: '2024-02-10'
+            },
+            '白鳍豚': {
+                name: '白鳍豚',
+                rarity: 'SSR',
+                level: 1,
+                maxLevel: 5,
+                fragments: 1,
+                maxFragments: 5,
+                image: 'https://images.unsplash.com/photo-1518883890393-6b6155a65c38?w=400&h=300&fit=crop',
+                knowledge: '白鳍豚被视为"长江女神"，是中国特有的淡水豚类。由于环境污染和人类活动，它们已经极度濒危。',
+                discoveryLocation: '长江中游',
+                discoveryDate: '2024-03-01'
+            },
+            '扬子鳄': {
+                name: '扬子鳄',
+                rarity: 'SR',
+                level: 2,
+                maxLevel: 5,
+                fragments: 2,
+                maxFragments: 5,
+                image: 'https://images.unsplash.com/photo-1552809235-1e4e31435b79?w=400&h=300&fit=crop',
+                knowledge: '扬子鳄是中国特有的鳄鱼种类，主要生活在长江中下游地区。它们是古老的爬行动物，有"活化石"之称。',
+                discoveryLocation: '安徽宣城',
+                discoveryDate: '2024-01-25'
+            },
+            '朱鹮': {
+                name: '朱鹮',
+                rarity: 'SR',
+                level: 3,
+                maxLevel: 5,
+                fragments: 3,
+                maxFragments: 5,
+                image: 'https://images.unsplash.com/photo-1574781330855-d0db2706b3d0?w=400&h=300&fit=crop',
+                knowledge: '朱鹮被认为是"东方宝石"，是世界上最濒危的鸟类之一。它们有着美丽的粉红色羽毛和优雅的身姿。',
+                discoveryLocation: '陕西洋县',
+                discoveryDate: '2024-02-14'
+            },
+            '银杏': {
+                name: '银杏',
+                rarity: 'R',
+                level: 4,
+                maxLevel: 5,
+                fragments: 4,
+                maxFragments: 5,
+                image: 'https://images.unsplash.com/photo-1458501534264-7d326fa0ca04?w=400&h=300&fit=crop',
+                knowledge: '银杏是世界上最古老的树种之一，被称为"活化石"。它们的叶子在秋天会变成金黄色，非常美丽。',
+                discoveryLocation: '北京香山',
+                discoveryDate: '2024-01-08'
+            },
+            '珙桐': {
+                name: '珙桐',
+                rarity: 'R',
+                level: 1,
+                maxLevel: 5,
+                fragments: 1,
+                maxFragments: 5,
+                image: 'https://images.unsplash.com/photo-1520024742454-c485c8616443?w=400&h=300&fit=crop',
+                knowledge: '珙桐被称为"中国鸽子树"，是中国特有的珍稀植物。它的花朵像白鸽展翅，非常独特美丽。',
+                discoveryLocation: '四川峨眉山',
+                discoveryDate: '2024-03-05'
+            },
+            '红豆杉': {
+                name: '红豆杉',
+                rarity: 'R',
+                level: 2,
+                maxLevel: 5,
+                fragments: 2,
+                maxFragments: 5,
+                image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&h=300&fit=crop',
+                knowledge: '红豆杉是珍贵的药用植物，被誉为"植物大熊猫"。它们生长缓慢，具有很高的药用和观赏价值。',
+                discoveryLocation: '云南丽江',
+                discoveryDate: '2024-02-28'
+            }
+        };
+
+        // 显示卡片详情
+        function showCardDetails(cardName) {
+            const card = cardDetails[cardName];
+            if (!card) return;
+            
+            document.getElementById('cardDetailImage').style.backgroundImage = `url(${card.image})`;
+            document.getElementById('cardDetailName').textContent = card.name;
+            document.getElementById('cardDetailRarity').textContent = `${getRarityName(card.rarity)} - ${card.rarity}`;
+            document.getElementById('cardDetailKnowledge').textContent = card.knowledge;
+            
+            const statsHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                    <div style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 15px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 20px; font-weight: bold; color: #fff;">Lv.${card.level}</div>
+                        <div style="color: #e3f2fd; font-size: 12px;">当前等级</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #ff9800, #ffb74d); padding: 15px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 20px; font-weight: bold; color: #fff;">${card.fragments}/${card.maxFragments}</div>
+                        <div style="color: #ffe0b2; font-size: 12px;">升级碎片</div>
+                        <div style="background: rgba(255,255,255,0.2); height: 4px; border-radius: 2px; margin: 8px 0;">
+                            <div style="background: #fff; height: 100%; width: ${(card.fragments/card.maxFragments)*100}%; border-radius: 2px;"></div>
+                        </div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #4caf50, #66bb6a); padding: 15px; border-radius: 10px; text-align: center; grid-column: 1 / -1;">
+                        <div style="font-size: 14px; font-weight: bold; color: #fff;">${card.discoveryLocation}</div>
+                        <div style="color: #c8e6c9; font-size: 12px;">发现地点</div>
+                        <div style="color: #e8f5e8; font-size: 11px; margin-top: 3px;">${card.discoveryDate}</div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('cardDetailStats').innerHTML = statsHTML;
+            document.getElementById('cardDetailModal').style.display = 'flex';
+        }
+        
+        // 获取稀有度中文名称
+        function getRarityName(rarity) {
+            const rarityNames = {
+                'SSR': '传说级',
+                'SR': '史诗级', 
+                'R': '稀有级',
+                'N': '普通级'
+            };
+            return rarityNames[rarity] || '未知';
+        }
+
+        // 关闭卡片详情
+        function closeCardDetail() {
+            document.getElementById('cardDetailModal').style.display = 'none';
+        }
+
+        // 分类标签切换
+        const categoryTabs = document.querySelectorAll('.filter-tab');
+
+        categoryTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // 移除所有活跃状态
+                categoryTabs.forEach(t => t.classList.remove('active'));
+                // 添加当前活跃状态
+                tab.classList.add('active');
+                
+                const category = tab.dataset.category;
+                filterCards(category);
+            });
+        });
+
+        // 卡片筛选功能
+        function filterCards(category) {
+            const sections = document.querySelectorAll('.category-section');
+            
+            sections.forEach(section => {
+                if (category === 'all') {
+                    section.style.display = 'block';
+                } else if (category === 'legendary') {
+                    if (section.classList.contains('legendary-section')) {
+                        section.style.display = 'block';
+                    } else {
+                        section.style.display = 'none';
+                    }
+                } else if (category === 'epic') {
+                    if (section.classList.contains('epic-section')) {
+                        section.style.display = 'block';
+                    } else {
+                        section.style.display = 'none';
+                    }
+                } else if (category === 'rare') {
+                    if (section.classList.contains('rare-section')) {
+                        section.style.display = 'block';
+                    } else {
+                        section.style.display = 'none';
+                    }
+                }
+            });
+        }
+
+        // 卡片点击效果
+        const cardItems = document.querySelectorAll('.card:not(.empty-slot)');
+        cardItems.forEach(card => {
+            card.addEventListener('click', () => {
+                // 添加点击动画
+                card.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    card.style.transform = '';
+                }, 150);
+                
+                // 显示卡片详情
+                const cardName = card.dataset.name;
+                if (cardName) {
+                    showCardDetails(cardName);
+                }
+            });
+        });
+
+        // 更新统计数据
+        function updateStats() {
+            const collectedCards = document.querySelectorAll('.card:not(.empty-slot)').length;
+            const totalCards = 35; // 总卡片数
+            const legendaryCards = document.querySelectorAll('.card.legendary').length;
+            const progress = Math.round((collectedCards / totalCards) * 100);
+            
+            document.querySelector('.progress-text').textContent = `${collectedCards} / ${totalCards}`;
+            document.querySelector('.legendary-count-number').textContent = legendaryCards;
+            document.querySelector('.progress-bar').style.width = `${progress}%`;
+        }
+
+        // 初始化
+        updateStats();
+    </script>
+</body>
+</html>

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统架构流程图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .layer {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .layer-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+            color: white;
+            padding: 8px;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .layer-subtitle {
+            font-size: 11px;
+            opacity: 0.9;
+            margin-top: 3px;
+        }
+
+        /* 顶层 - 功能模块 */
+        .top-layer {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border: 3px solid #2196f3;
+        }
+
+        .top-layer .layer-title {
+            background: linear-gradient(135deg, #2196f3, #1976d2);
+        }
+
+        /* API网关层 */
+        .api-layer {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffcc80 100%);
+            border: 3px solid #ff9800;
+        }
+
+        .api-layer .layer-title {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+        }
+
+        /* 后端微服务层 */
+        .backend-layer {
+            background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+            border: 3px solid #4caf50;
+        }
+
+        .backend-layer .layer-title {
+            background: linear-gradient(135deg, #4caf50, #388e3c);
+        }
+
+        /* 数据存储层 */
+        .storage-layer {
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd9 100%);
+            border: 3px solid #e91e63;
+        }
+
+        .storage-layer .layer-title {
+            background: linear-gradient(135deg, #e91e63, #c2185b);
+        }
+
+        .modules-grid {
+            display: grid;
+            gap: 10px;
+            justify-items: center;
+        }
+
+        .top-modules {
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .backend-modules {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .storage-modules {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .module {
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            min-height: 65px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .module:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .module::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .module-icon {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .module-name {
+            font-weight: bold;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .module-desc {
+            font-size: 11px;
+            color: #666;
+            line-height: 1.3;
+        }
+
+        .api-gateway {
+            background: white;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            margin: 0 auto;
+            max-width: 800px;
+        }
+
+        .api-gateway::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ff9800, #f57c00);
+        }
+
+        .api-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .api-features {
+            font-size: 11px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+
+
+        @media (max-width: 768px) {
+            .top-modules {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .backend-modules {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .storage-modules {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .title {
+                font-size: 24px;
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            }
+            50% {
+                box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            }
+            100% {
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🎮 游戏应用系统架构图</h1>
+        
+        <!-- 顶层功能模块 -->
+        <div class="layer top-layer">
+            <div class="layer-title">
+                🎯 前端功能模块层 - Vue 3 + Vite
+                <div class="layer-subtitle">响应式弹性布局 · 移动端全适配 · PWA支持 · 触控优化</div>
+            </div>
+            <div class="modules-grid top-modules">
+                <div class="module pulse">
+                    <div class="module-icon">🎮</div>
+                    <div class="module-name">Game Scene</div>
+                    <div class="module-desc">游戏场景<br>• 触控手势支持<br>• 自适应屏幕</div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">🃏</div>
+                    <div class="module-name">Cards System</div>
+                    <div class="module-desc">卡片收集<br>• 弹性网格布局<br>• 滑动交互</div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">👥</div>
+                    <div class="module-name">Social</div>
+                    <div class="module-desc">社交功能<br>• 移动端优化<br>• 下拉刷新</div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">📸</div>
+                    <div class="module-name">Photo Share</div>
+                    <div class="module-desc">照片分享<br>• 拖拽上传<br>• 图片压缩</div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">🔐</div>
+                    <div class="module-name">Auth System</div>
+                    <div class="module-desc">用户认证<br>• 指纹识别<br>• 快速登录</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API网关层 -->
+        <div class="layer api-layer">
+            <div class="layer-title">
+                🌐 安全通信层 - 企业级安全防护
+                <div class="layer-subtitle">HTTPS加密传输 · JWT安全认证 · 请求签名验证 · 防重放攻击<br>SSL/TLS 1.3 · 数据加密 · 安全头部 · 访问控制</div>
+            </div>
+            <div class="api-gateway">
+                <div class="api-title">🛡️ 安全通信网关</div>
+                <div class="api-features">
+                    🔐 端到端加密 | 🔑 JWT Token安全 | 🛡️ 请求签名 | ⚡ 防暴力破解<br>
+                    🚫 SQL注入防护 | 🔒 XSS防护 | 📊 安全审计 | 🌐 HTTPS强制
+                </div>
+            </div>
+        </div>
+
+        <!-- 后端API服务层 -->
+        <div class="layer backend-layer">
+            <div class="layer-title">
+                ⚙️ 后端API服务层 - Node.js服务
+                <div class="layer-subtitle">RESTful API · 业务逻辑处理 · 数据验证 · 权限控制</div>
+            </div>
+            <div class="modules-grid backend-modules">
+                <div class="module">
+                    <div class="module-icon">🔐</div>
+                    <div class="module-name">用户认证服务</div>
+                    <div class="module-desc">Auth API<br>• 用户注册登录<br>• Token管理<br>• 权限验证</div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">🏆</div>
+                    <div class="module-name">成就系统</div>
+                    <div class="module-desc">Achievement API<br>• 成就卡片<br>• 用户统计<br>• 等级系统</div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">📸</div>
+                    <div class="module-name">照片管理</div>
+                    <div class="module-desc">Photos API<br>• 图片上传<br>• 照片列表<br>• 文件存储</div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">📖</div>
+                    <div class="module-name">故事系统</div>
+                    <div class="module-desc">Story API<br>• 游戏剧情<br>• 对话管理<br>• 进度追踪</div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">🎮</div>
+                    <div class="module-name">游戏逻辑</div>
+                    <div class="module-desc">Game Engine<br>• 游戏状态<br>• 能量系统<br>• 森林健康度</div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">👥</div>
+                    <div class="module-name">社交功能</div>
+                    <div class="module-desc">Social API<br>• 话题管理<br>• 用户互动<br>• 内容审核</div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">🃏</div>
+                    <div class="module-name">卡片系统</div>
+                    <div class="module-desc">Cards API<br>• 卡片收集<br>• 稀有度管理<br>• 分类筛选</div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">📊</div>
+                    <div class="module-name">数据统计</div>
+                    <div class="module-desc">Analytics API<br>• 用户行为<br>• 游戏数据<br>• 报表生成</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据存储层 -->
+        <div class="layer storage-layer">
+            <div class="layer-title">
+                💾 腾讯云数据存储 - 企业级云服务
+                <div class="layer-subtitle">腾讯云CDB · 对象存储COS · 云缓存Redis · 99.95%可用性保障</div>
+            </div>
+            <div class="modules-grid storage-modules">
+                <div class="module">
+                    <div class="module-icon">☁️</div>
+                    <div class="module-name">腾讯云CDB</div>
+                    <div class="module-desc">云数据库MySQL<br>• 自动备份<br>• 读写分离</div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">📦</div>
+                    <div class="module-name">腾讯云COS</div>
+                    <div class="module-desc">对象存储<br>• CDN加速<br>• 图片处理</div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">⚡</div>
+                    <div class="module-name">腾讯云Redis</div>
+                    <div class="module-desc">云缓存<br>• 主从热备<br>• 秒级切换</div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">🛡️</div>
+                    <div class="module-name">云安全防护</div>
+                    <div class="module-desc">数据加密<br>• DDoS防护<br>• 访问控制</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 添加交互效果
+        document.addEventListener('DOMContentLoaded', function() {
+            const modules = document.querySelectorAll('.module');
+            
+            modules.forEach(module => {
+                module.addEventListener('click', function() {
+                    // 移除其他模块的高亮
+                    modules.forEach(m => m.classList.remove('pulse'));
+                    // 添加当前模块的高亮
+                    this.classList.add('pulse');
+                    
+                    // 显示模块信息（可以扩展为弹窗等）
+                    const moduleName = this.querySelector('.module-name').textContent;
+                    console.log(`点击了模块: ${moduleName}`);
+                });
+            });
+
+            // 移除了连接线，不需要动画
+        });
+    </script>
+</body>
+</html>

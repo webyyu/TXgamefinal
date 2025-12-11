@@ -1,0 +1,19 @@
+Host finetimer-server
+    HostName 47.96.131.102
+    User root
+    Port 22
+    IdentityFile ~/.ssh/id_rsa
+    ServerAliveInterval 60
+    ServerAliveCountMax 3
+
+Host 101.42.4.184
+    HostName 101.42.4.184
+    User ubuntu
+    Port 22
+
+Host ubuntu-server
+    HostName 172.21.15.235
+    User root
+    Port 22
+    ServerAliveInterval 60
+    ServerAliveCountMax 3

@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>卡片升级</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            background-color: #f0f2f5;
+            color: #1c1e21;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            margin: 0 auto;
+            background-color: #fff;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body {
+            overflow-x: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .header .back-button {
+            font-size: 20px;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+
+        .upgrade-section {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 0 0 30px 30px;
+            margin-top: -1px;
+        }
+
+        .upgrade-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /* 升级卡槽样式 */
+        .upgrade-slots {
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+
+        .slots-grid {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .slots-bottom {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .slot {
+            width: 100%;
+            aspect-ratio: 3/4;
+            background: linear-gradient(135deg, #e4e6eb, #f0f2f5);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #ccc;
+            position: relative;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        /* 响应式调整 */
+        @media screen and (max-width: 430px) {
+            .app-container {
+                width: 100%;
+                margin: 0;
+            }
+            
+            .upgrade-slots {
+                padding: 15px;
+            }
+            
+            .slots-grid {
+                gap: 10px;
+            }
+            
+            .slots-bottom {
+                gap: 8px;
+            }
+            
+            .cards-grid {
+                gap: 8px;
+                padding: 0 5px;
+            }
+            
+            .upgrade-button-container {
+                padding: 0 15px;
+            }
+            
+            .upgrade-rules {
+                margin: 15px;
+                padding: 12px;
+            }
+        }
+
+        .slot.active {
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+        }
+
+        .slot.has-card {
+            border-style: solid;
+            border-color: #667eea;
+            background: white;
+        }
+
+        .slot-image {
+            width: 100%;
+            height: 70%;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .slot-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .slot-name {
+            font-size: 12px;
+            font-weight: 600;
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #333;
+        }
+
+        .slot-rarity {
+            font-size: 10px;
+            margin-top: 2px;
+            font-weight: 500;
+        }
+
+        .slot-rarity.ssr { color: #ffc107; }
+        .slot-rarity.sr { color: #ab47bc; }
+        .slot-rarity.r { color: #42a5f5; }
+
+        .remove-card {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 升级按钮 */
+        .upgrade-button-container {
+            text-align: center;
+            margin: 20px 0;
+            padding: 0 20px;
+        }
+
+        .upgrade-button {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #ff9800, #f44336);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(255, 152, 0, 0.3);
+        }
+
+        .upgrade-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(255, 152, 0, 0.4);
+        }
+
+        .upgrade-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 卡片展示区域 */
+        .cards-display {
+            padding: 0 15px 80px 15px;
+        }
+
+        .display-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 20px 0 15px 15px;
+            color: #333;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            padding: 0 5px;
+        }
+
+        .card {
+            background-color: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card.selected {
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+        }
+
+        .card.legendary {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.3);
+            border-color: #ffd700;
+            border-width: 3px;
+        }
+
+        .card.epic {
+            background: linear-gradient(135deg, #ab47bc 0%, #ce93d8 100%);
+            box-shadow: 0 8px 25px rgba(171, 71, 188, 0.3);
+            border-color: #ab47bc;
+            border-width: 3px;
+        }
+
+        .card.rare {
+            background: linear-gradient(135deg, #42a5f5 0%, #90caf9 100%);
+            box-shadow: 0 8px 25px rgba(66, 165, 245, 0.3);
+            border-color: #ffffff;
+            border-width: 2px;
+        }
+
+        .card-image {
+            width: 100%;
+            aspect-ratio: 3/4;
+            background-color: #e0e0e0;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .card-info {
+            padding: 8px;
+            background: white;
+        }
+
+        .card.legendary .card-info {
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .card.epic .card-info {
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .card.rare .card-info {
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .card-name {
+            font-size: 12px;
+            font-weight: 600;
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-rarity {
+            font-size: 10px;
+            margin-top: 2px;
+            font-weight: 500;
+        }
+
+        .card-rarity.ssr { color: #ffc107; }
+        .card-rarity.sr { color: #ab47bc; }
+        .card-rarity.r { color: #42a5f5; }
+
+        /* 升级规则说明 */
+        .upgrade-rules {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 20px 15px;
+        }
+
+        .rules-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .rule-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .rule-item i {
+            margin-right: 8px;
+            color: #667eea;
+        }
+
+        /* 模态框通用样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            width: 350px;
+            max-height: 80vh;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            overflow-y: auto;
+        }
+        
+        /* 规则模态框样式 */
+        .rules-modal-content {
+            padding: 25px;
+        }
+        
+        .rules-modal-content h3 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .rules-modal-content .rule-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-align: left;
+        }
+        
+        .rules-modal-content .rule-item i {
+            margin-right: 10px;
+            margin-top: 2px;
+            color: #667eea;
+        }
+        
+        .rules-modal-content .rule-item span {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .modal h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .modal p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .modal-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-button.confirm {
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            color: white;
+        }
+
+        .modal-button.cancel {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        /* 升级成功提示 */
+        .success-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.3);
+            z-index: 1001;
+            display: none;
+            text-align: center;
+        }
+
+        .success-message i {
+            font-size: 40px;
+            margin-bottom: 10px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 升级规则会在页面加载后自动显示 -->
+
+
+        <div class="upgrade-section">
+            <h2 class="upgrade-title">升级卡槽</h2>
+            <div class="upgrade-slots">
+                <div class="slots-grid">
+                    <div class="slot" data-slot="1"></div>
+                    <div class="slot" data-slot="2"></div>
+                </div>
+                <div class="slots-bottom">
+                    <div class="slot" data-slot="3"></div>
+                    <div class="slot" data-slot="4"></div>
+                    <div class="slot" data-slot="5"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="upgrade-button-container">
+            <button id="upgradeButton" class="upgrade-button" disabled>开始升级</button>
+        </div>
+
+
+
+        <h2 class="display-title">我的卡片</h2>
+        <div class="cards-display">
+            <div class="cards-grid" id="cardsGrid">
+                <!-- 卡片会通过JavaScript动态生成 -->
+            </div>
+        </div>
+
+        <!-- 升级确认模态框 -->
+        <div id="upgradeModal" class="modal">
+            <div class="modal-content">
+                <h3>确认升级</h3>
+                <p>请选择一张卡片作为升级后的保留卡片，其余四张将被消耗。</p>
+                <div class="modal-buttons">
+                    <button class="modal-button cancel" onclick="closeUpgradeModal()">取消</button>
+                    <button class="modal-button confirm" onclick="confirmUpgrade()">确认</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 升级规则模态框 -->
+        <div id="rulesModal" class="modal">
+            <div class="modal-content rules-modal-content">
+                <button class="modal-close" onclick="closeRulesModal()" style="position: absolute; top: 10px; right: 10px; background: rgba(0, 0, 0, 0.5); color: white; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 16px;">&times;</button>
+                <h3>升级规则</h3>
+                <div class="rule-item"><i class="fas fa-arrow-up"></i> <span>5张稀有级(R)卡片 = 1张史诗级(SR)卡片</span></div>
+                <div class="rule-item"><i class="fas fa-arrow-up"></i> <span>5张史诗级(SR)卡片 = 1张传说级(SSR)卡片</span></div>
+                <div class="rule-item"><i class="fas fa-info-circle"></i> <span>升级后，选择一张保留，其余四张消失</span></div>
+            </div>
+        </div>
+        
+        <!-- 升级成功提示 -->
+        <div id="successMessage" class="success-message">
+            <i class="fas fa-check-circle"></i>
+            <div>升级成功！</div>
+        </div>
+    </div>
+
+    <script>
+        // 使用Base64编码的占位图片，避免外部请求问题
+        const getPlaceholderImage = (rarity) => {
+            // 根据稀有度返回不同颜色的占位图
+            const colors = {
+                'SSR': '#ffd700', // 金色
+                'SR': '#ab47bc',  // 紫色
+                'R': '#42a5f5'    // 蓝色
+            };
+            
+            const color = colors[rarity] || '#e0e0e0';
+            // 简单的SVG占位图
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" style="background:${color}"><rect width="400" height="300" fill="${color}"/><text x="200" y="150" font-family="Arial" font-size="24" fill="white" text-anchor="middle">${rarity}</text></svg>`;
+            return 'data:image/svg+xml;base64,' + btoa(svg);
+        };
+
+        // 卡片数据
+        const cardDetails = {
+            '大熊猫': {
+                name: '大熊猫',
+                rarity: 'SSR',
+                level: 5,
+                maxLevel: 5,
+                fragments: 5,
+                maxFragments: 5,
+                image: getPlaceholderImage('SSR'),
+                knowledge: '大熊猫是中国的国宝，也是世界自然基金会的标志。它们主要生活在中国四川、陕西和甘肃的山区，以竹子为主食。',
+                discoveryLocation: '四川卧龙',
+                discoveryDate: '2024-01-15'
+            },
+            '金丝猴': {
+                name: '金丝猴',
+                rarity: 'SSR',
+                level: 3,
+                maxLevel: 5,
+                fragments: 3,
+                maxFragments: 5,
+                image: getPlaceholderImage('SSR'),
+                knowledge: '金丝猴是中国特有的珍稀灵长类动物，有着美丽的金色毛发。它们生活在高海拔的森林中，是国家一级保护动物。',
+                discoveryLocation: '陕西秦岭',
+                discoveryDate: '2024-02-10'
+            },
+            '白鳍豚': {
+                name: '白鳍豚',
+                rarity: 'SSR',
+                level: 1,
+                maxLevel: 5,
+                fragments: 1,
+                maxFragments: 5,
+                image: getPlaceholderImage('SSR'),
+                knowledge: '白鳍豚被视为"长江女神"，是中国特有的淡水豚类。由于环境污染和人类活动，它们已经极度濒危。',
+                discoveryLocation: '长江中游',
+                discoveryDate: '2024-03-01'
+            },
+            '扬子鳄': {
+                name: '扬子鳄',
+                rarity: 'SR',
+                level: 2,
+                maxLevel: 5,
+                fragments: 2,
+                maxFragments: 5,
+                image: getPlaceholderImage('SR'),
+                knowledge: '扬子鳄是中国特有的鳄鱼种类，主要生活在中国长江中下游地区。它们是古老的爬行动物，有"活化石"之称。',
+                discoveryLocation: '安徽宣城',
+                discoveryDate: '2024-01-25'
+            },
+            '朱鹮': {
+                name: '朱鹮',
+                rarity: 'SR',
+                level: 3,
+                maxLevel: 5,
+                fragments: 3,
+                maxFragments: 5,
+                image: getPlaceholderImage('SR'),
+                knowledge: '朱鹮被认为是"东方宝石"，是世界上最濒危的鸟类之一。它们有着美丽的粉红色羽毛和优雅的身姿。',
+                discoveryLocation: '陕西洋县',
+                discoveryDate: '2024-02-14'
+            },
+            '银杏': {
+                name: '银杏',
+                rarity: 'R',
+                level: 4,
+                maxLevel: 5,
+                fragments: 4,
+                maxFragments: 5,
+                image: getPlaceholderImage('R'),
+                knowledge: '银杏是世界上最古老的树种之一，被称为"活化石"。它们的叶子在秋天会变成金黄色，非常美丽。',
+                discoveryLocation: '北京香山',
+                discoveryDate: '2024-01-08'
+            },
+            '珙桐': {
+                name: '珙桐',
+                rarity: 'R',
+                level: 1,
+                maxLevel: 5,
+                fragments: 1,
+                maxFragments: 5,
+                image: getPlaceholderImage('R'),
+                knowledge: '珙桐被称为"中国鸽子树"，是中国特有的珍稀植物。它的花朵像白鸽展翅，非常独特美丽。',
+                discoveryLocation: '四川峨眉山',
+                discoveryDate: '2024-03-05'
+            },
+            '红豆杉': {
+                name: '红豆杉',
+                rarity: 'R',
+                level: 2,
+                maxLevel: 5,
+                fragments: 2,
+                maxFragments: 5,
+                image: getPlaceholderImage('R'),
+                knowledge: '红豆杉是珍贵的药用植物，被誉为"植物大熊猫"。它们生长缓慢，具有很高的药用和观赏价值。',
+                discoveryLocation: '云南丽江',
+                discoveryDate: '2024-02-28'
+            }
+        };
+
+        // 获取稀有度中文名称
+        function getRarityName(rarity) {
+            const rarityNames = {
+                'SSR': '传说级',
+                'SR': '史诗级', 
+                'R': '稀有级',
+                'N': '普通级'
+            };
+            return rarityNames[rarity] || '未知';
+        }
+
+        // 当前选中的卡片和升级槽中的卡片
+        let selectedSlots = {};
+        let selectedCard = null;
+        let upgradeTarget = null;
+
+        // 初始化页面
+        function initPage() {
+            renderCards();
+            setupEventListeners();
+            // 页面加载后自动显示规则模态框
+            setTimeout(showRulesModal, 500); // 延迟500毫秒显示，确保页面完全加载
+        }
+        
+        // 显示规则模态框
+        function showRulesModal() {
+            const rulesModal = document.getElementById('rulesModal');
+            if (rulesModal) {
+                rulesModal.style.display = 'flex';
+            }
+        }
+        
+        // 关闭规则模态框
+        function closeRulesModal() {
+            const rulesModal = document.getElementById('rulesModal');
+            if (rulesModal) {
+                rulesModal.style.display = 'none';
+            }
+        }
+
+        // 渲染所有卡片
+        function renderCards() {
+            const cardsGrid = document.getElementById('cardsGrid');
+            cardsGrid.innerHTML = '';
+
+            // 首先渲染R级卡片，然后是SR级，最后是SSR级
+            const sortedCards = Object.values(cardDetails).sort((a, b) => {
+                const rarityOrder = { 'SSR': 3, 'SR': 2, 'R': 1, 'N': 0 };
+                return rarityOrder[b.rarity] - rarityOrder[a.rarity];
+            });
+
+            sortedCards.forEach(card => {
+                if (card.rarity === 'SSR') return; // SSR卡片不能升级
+                
+                const cardElement = document.createElement('div');
+                cardElement.className = `card ${card.rarity.toLowerCase()}`;
+                cardElement.dataset.name = card.name;
+                cardElement.innerHTML = `
+                    <div class="card-image" style="background-image: url(${card.image})"></div>
+                    <div class="card-info">
+                        <p class="card-name">${card.name}</p>
+                        <p class="card-rarity ${card.rarity.toLowerCase()}">${getRarityName(card.rarity)} - ${card.rarity}</p>
+                    </div>
+                `;
+                cardsGrid.appendChild(cardElement);
+            });
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 卡片点击事件
+            document.querySelectorAll('.card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const cardName = card.dataset.name;
+                    const cardData = cardDetails[cardName];
+                    
+                    // 检查是否已经有5张卡片在升级槽中
+                    if (Object.keys(selectedSlots).length >= 5) {
+                        alert('升级槽已满，请先移除一些卡片');
+                        return;
+                    }
+                    
+                    // 检查是否已经在升级槽中
+                    for (const slotId in selectedSlots) {
+                        if (selectedSlots[slotId].name === cardName) {
+                            alert('该卡片已经在升级槽中');
+                            return;
+                        }
+                    }
+                    
+                    // 检查是否与已有卡片稀有度相同
+                    for (const slotId in selectedSlots) {
+                        if (selectedSlots[slotId].rarity !== cardData.rarity) {
+                            alert('升级槽中的卡片必须是相同稀有度');
+                            return;
+                        }
+                    }
+                    
+                    // 找到第一个空的升级槽
+                    const emptySlot = document.querySelector('.slot:not(.has-card)');
+                    if (emptySlot) {
+                        const slotId = emptySlot.dataset.slot;
+                        selectedSlots[slotId] = cardData;
+                        updateSlotDisplay(emptySlot, cardData);
+                        updateUpgradeButtonState();
+                    }
+                });
+            });
+
+            // 升级按钮点击事件
+            document.getElementById('upgradeButton').addEventListener('click', () => {
+                showUpgradeModal();
+            });
+        }
+
+        // 更新升级槽显示
+        function updateSlotDisplay(slotElement, cardData) {
+            slotElement.innerHTML = `
+                <div class="slot-image" style="background-image: url(${cardData.image})"></div>
+                <div class="slot-info">
+                    <p class="slot-name">${cardData.name}</p>
+                    <p class="slot-rarity ${cardData.rarity.toLowerCase()}">${getRarityName(cardData.rarity)} - ${cardData.rarity}</p>
+                </div>
+                <button class="remove-card" onclick="removeCardFromSlot(${slotElement.dataset.slot})">&times;</button>
+            `;
+            slotElement.classList.add('has-card');
+        }
+
+        // 从升级槽中移除卡片
+        function removeCardFromSlot(slotId) {
+            const slotElement = document.querySelector(`.slot[data-slot="${slotId}"]`);
+            if (slotElement) {
+                slotElement.innerHTML = '';
+                slotElement.classList.remove('has-card');
+                delete selectedSlots[slotId];
+                updateUpgradeButtonState();
+            }
+        }
+
+        // 更新升级按钮状态
+        function updateUpgradeButtonState() {
+            const upgradeButton = document.getElementById('upgradeButton');
+            const hasFiveCards = Object.keys(selectedSlots).length === 5;
+            upgradeButton.disabled = !hasFiveCards;
+        }
+
+        // 显示升级确认模态框
+        function showUpgradeModal() {
+            // 在模态框中显示升级槽中的卡片供选择
+            const modalContent = document.querySelector('#upgradeModal .modal-content');
+            const cardsHtml = Object.entries(selectedSlots).map(([slotId, cardData]) => {
+                return `
+                    <div class="card ${cardData.rarity.toLowerCase()} ${upgradeTarget === slotId ? 'selected' : ''}" style="width: 60px; margin: 10px;" onclick="setUpgradeTarget('${slotId}')">
+                        <div class="card-image" style="background-image: url(${cardData.image})"></div>
+                        <div class="card-info">
+                            <p class="card-name">${cardData.name}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // 在确认消息和按钮之间添加卡片选择区域
+            const modalHtml = modalContent.innerHTML;
+            const [topPart, bottomPart] = modalHtml.split('<div class="modal-buttons">');
+            modalContent.innerHTML = `${topPart}<div style="display: flex; justify-content: center; flex-wrap: wrap; margin: 20px 0;">${cardsHtml}</div><div class="modal-buttons">${bottomPart}`;
+            
+            // 显示模态框
+            document.getElementById('upgradeModal').style.display = 'flex';
+        }
+
+        // 设置升级目标卡片
+        function setUpgradeTarget(slotId) {
+            upgradeTarget = slotId;
+            showUpgradeModal(); // 重新渲染以更新选中状态
+        }
+
+        // 关闭升级确认模态框
+        function closeUpgradeModal() {
+            document.getElementById('upgradeModal').style.display = 'none';
+            upgradeTarget = null;
+        }
+
+        // 确认升级
+        function confirmUpgrade() {
+            if (!upgradeTarget || !selectedSlots[upgradeTarget]) {
+                alert('请选择要保留的卡片');
+                return;
+            }
+            
+            const targetCard = selectedSlots[upgradeTarget];
+            const newRarity = getNextRarity(targetCard.rarity);
+            
+            if (!newRarity) {
+                alert('该稀有度的卡片无法继续升级');
+                closeUpgradeModal();
+                return;
+            }
+            
+            // 更新卡片数据
+            // 在实际应用中，这里应该有后端API调用来更新用户的卡片数据
+            // 这里只是前端模拟
+            
+            // 显示升级成功提示
+            const successMessage = document.getElementById('successMessage');
+            successMessage.style.display = 'block';
+            
+            // 3秒后隐藏成功提示并清空升级槽
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+                clearUpgradeSlots();
+                closeUpgradeModal();
+                renderCards(); // 重新渲染卡片列表
+            }, 3000);
+        }
+
+        // 获取下一级稀有度
+        function getNextRarity(rarity) {
+            const rarityOrder = { 'R': 'SR', 'SR': 'SSR' };
+            return rarityOrder[rarity] || null;
+        }
+
+        // 清空升级槽
+        function clearUpgradeSlots() {
+            document.querySelectorAll('.slot').forEach(slot => {
+                slot.innerHTML = '';
+                slot.classList.remove('has-card');
+            });
+            selectedSlots = {};
+            updateUpgradeButtonState();
+        }
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>
